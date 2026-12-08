@@ -1,0 +1,49 @@
+import { describe, it, expect } from "vitest";
+import {
+  buildCaseInsert,
+  buildIntakeRecord,
+  buildSignupOptions,
+  caseLabel,
+} from "../lib/domain";
+
+// Each test traces to a Week 2 BDD scenario. These check the plain-logic part
+// (what data the app decides to send). The browser + database parts of each
+// scenario are checked by hand in Phase E (manual test cases).
+
+describe("Booking — Week 2: 'a Case is created'", () => {
+  it("creates a case owned by the signed-in patient", () => {
+    expect(buildCaseInsert("patient-1")).toEqual({ patient_id: "patient-1" });
+  });
+});
+
+describe("Intake — Week 2: 'the pre-screen saves to my Case'", () => {
+  it("ties the answers to the right case and keeps them", () => {
+    const record = buildIntakeRecord("case-123", "headache", "mild fever");
+    expect(record.case_id).toBe("case-123");
+    expect(record.answers).toEqual({ reason: "headache", symptoms: "mild fever" });
+  });
+});
+
+describe("Sign-up — Week 2: 'an account is created with the patient role'", () => {
+  it("sends the full name and never lets the user choose a role", () => {
+    const options = buildSignupOptions("Aisha Khan");
+    expect(options.data.full_name).toBe("Aisha Khan");
+    // role is set by the database (always 'patient'), never by the sign-up form.
+    expect(options.data).not.toHaveProperty("role");
+  });
+});
+
+describe("Case label shown on screen", () => {
+  it("shortens the case id to 8 characters", () => {
+    expect(caseLabel("abcd1234efgh5678")).toBe("abcd1234");
+  });
+});
+
+// --- Honestly skipped: these NEED a real browser + live database, which Vitest
+//     cannot see. They are verified by hand in Phase E, and tracked for Playwright
+//     (automated browser tests) as a market-ready gap. Shown as "skipped", never faked green.
+describe("Needs a real browser + database — checked by hand (Phase E)", () => {
+  it.skip("a patient sees ONLY their own cases (database RLS)", () => {});
+  it.skip("booking while signed out routes me to sign-up", () => {});
+  it.skip("signing up with an existing email routes me to log in", () => {});
+});

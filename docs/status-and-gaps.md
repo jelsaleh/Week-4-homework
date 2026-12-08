@@ -46,6 +46,7 @@ Nearly all of these are **already designed/deferred**, not missed. Grouped, with
 | **Accessibility (WCAG 2.2)** | Full audit (built per-screen as we go) | `accessibility` skill |
 | **Payments + VAT, pharmacy dispensing, video** | Live providers wired at go-live | build-scope §3 |
 | **Parked product ideas** | Pharmacy orders, reorders/follow-ups, product dosage guidance, products visibility | build-scope §4.1 |
+| **Enterprise skill set** *(surfaced Week 5)* | Only 3 skills exist (security, reliability, accessibility). A market-ready app needs the full set — **privacy/PDPL**, **i18n (AR/EN + RTL)**, **QA/testing**, **observability**, **performance**, **incident response**, **API design**, **DB/migrations**, **documentation** — authored to a defined standard (use **OWASP**; compare against Morgan's skills). QA/testing fits Week 5 and can be written on-theme. | this file · skills-standard deliverable |
 
 ---
 
@@ -61,6 +62,9 @@ Three Week-4 features shipped as a **working thin slice**; their fuller spec was
 
 **Also tracked (engineering hardening, not a feature gap):**
 - **Session token storage** — Supabase stores auth tokens in the browser's `localStorage` (fine for homework). Market-ready: move to httpOnly cookies / server-side auth to reduce token-theft (XSS) risk.
+- **Automated browser (end-to-end) tests** *(surfaced Week 5)* — this week we test app logic automatically (Vitest) and check the live app in a browser **by hand** (the two manual test cases). Market-ready: automate those browser journeys with a tool like **Playwright** so they re-run on every push, not manually. → **ADR-0005** (accepted 2026-12-07); the browser/DB scenarios are written as visible *skipped* tests in `tests/domain.test.ts`.
+- **Dependency vulnerabilities** *(surfaced Week 5)* — `npm audit` flagged **8 issues (7 moderate + 1 critical)**, all in **dev/build tooling** (ESLint's `minimatch` chain; `cross-spawn`, Windows-only), **none in the live patient app**. **Resolved 2026-12-04** via `npm audit fix` (safe, non-breaking) → **0 vulnerabilities**; tests still pass. Week 5 still adds an automatic `npm audit` **check** on every push to catch future ones (the count can rise on its own as new weaknesses are published). → `security` skill.
+- **Account page data-loading** *(surfaced Week 5)* — the dashboard loads data in a `useEffect` that sets state; a strict lint rule (`react-hooks/set-state-in-effect`) flags it. Disabled for that one call with a comment (behaviour is correct). Market-ready: refactor to a cleaner data-loading approach (e.g. React Query / SWR, or a server component). → `reliability` skill.
 
 ---
 

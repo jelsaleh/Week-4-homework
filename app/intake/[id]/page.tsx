@@ -10,6 +10,7 @@
 import { Suspense, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { buildIntakeRecord, caseLabel } from "@/lib/domain";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -33,10 +34,9 @@ function IntakeForm() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    const { error: insertError } = await supabase.from("intakes").insert({
-      case_id: caseId,
-      answers: { reason, symptoms },
-    });
+    const { error: insertError } = await supabase
+      .from("intakes")
+      .insert(buildIntakeRecord(caseId, reason, symptoms));
     setLoading(false);
     if (insertError) {
       setError(insertError.message);
@@ -55,7 +55,7 @@ function IntakeForm() {
       <Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
         Medical intake
       </Typography>
-      <Typography color="text.secondary">Case {caseId.slice(0, 8)}</Typography>
+      <Typography color="text.secondary">Case {caseLabel(caseId)}</Typography>
 
       {error && <Alert severity="error">{error}</Alert>}
 

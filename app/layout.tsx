@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     "Compliant, bilingual telehealth for peptide therapy & IV treatments in the UAE.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // lang + dir are our bilingual hooks.
     // Today: English, left-to-right. For Arabic we switch to lang="ar" dir="rtl"

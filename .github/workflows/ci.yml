@@ -1,0 +1,37 @@
+name: CI
+
+# The pipeline: GitHub runs these checks automatically on every push (and on
+# pull requests). If any step fails, the whole run goes red — so broken code is
+# flagged before it reaches users. (Vercel handles build + deploy separately = CD.)
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    name: Lint, type-check, tests, audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Tests (includes the Week 1 skills gate)
+        run: npm test
+
+      - name: Security audit (fail on moderate or higher)
+        run: npm audit --audit-level=moderate
