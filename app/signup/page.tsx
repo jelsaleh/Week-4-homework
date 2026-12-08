@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import NextLink from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { buildSignupOptions } from "@/lib/domain";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -34,7 +35,7 @@ export default function SignUpPage() {
     const { error: signUpError } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } },
+      options: buildSignupOptions(fullName),
     });
 
     setLoading(false);

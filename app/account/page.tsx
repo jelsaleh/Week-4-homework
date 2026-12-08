@@ -5,6 +5,7 @@
 // `with check` policy) and lists the patient's own cases (read RLS shows only theirs).
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { buildCaseInsert, caseLabel } from "@/lib/domain";
 import type { Session } from "@supabase/supabase-js";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
@@ -67,6 +68,10 @@ export default function AccountPage() {
   }, [session]);
 
   useEffect(() => {
+    // loadData() fetches the patient's name + cases and sets state afterwards —
+    // a standard "load on open" pattern. The strict lint rule is disabled for this
+    // one call; a cleaner refactor is tracked as a gap in docs/status-and-gaps.md.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
   }, [loadData]);
 
@@ -95,7 +100,7 @@ export default function AccountPage() {
     // can go straight to its intake form — matching the real patient flow.
     const { data, error: insertError } = await supabase
       .from("cases")
-      .insert({ patient_id: session.user.id })
+      .insert(buildCaseInsert(session.user.id))
       .select("id")
       .single();
     setBooking(false);
@@ -166,7 +171,7 @@ export default function AccountPage() {
                     >
                       <Box>
                         <Typography sx={{ fontWeight: 600 }}>
-                          Case {c.id.slice(0, 8)}
+                          Case {caseLabel(c.id)}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {new Date(c.created_at).toLocaleDateString()}
