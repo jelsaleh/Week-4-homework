@@ -4,6 +4,7 @@ import {
   buildIntakeRecord,
   buildSignupOptions,
   caseLabel,
+  indexIntakesByCase,
 } from "../lib/domain";
 
 // Each test traces to a Week 2 BDD scenario. These check the plain-logic part
@@ -36,6 +37,26 @@ describe("Sign-up — Week 2: 'an account is created with the patient role'", ()
 describe("Case label shown on screen", () => {
   it("shortens the case id to 8 characters", () => {
     expect(caseLabel("abcd1234efgh5678")).toBe("abcd1234");
+  });
+});
+
+// Regression guard for BUG-01 (found by hand in Phase E): the dashboard used to
+// show "Add intake" for EVERY case because it never matched cases to intakes.
+// This checks the matching logic so that bug can't silently come back.
+describe("Dashboard intake status — BUG-01: a submitted intake must read as submitted", () => {
+  it("marks a case that has an intake, and leaves one without it unmarked", () => {
+    const byCase = indexIntakesByCase([
+      { case_id: "case-with", answers: { reason: "headache", symptoms: "fever" } },
+    ]);
+    // Found → the dashboard shows "Intake submitted" + summary.
+    expect(byCase["case-with"]).toEqual({ reason: "headache", symptoms: "fever" });
+    // Not found → the dashboard still shows "Add intake" (the bug was showing it for ALL).
+    expect(byCase["case-without"]).toBeUndefined();
+  });
+
+  it("treats a missing answers payload as an empty intake, not a crash", () => {
+    const byCase = indexIntakesByCase([{ case_id: "c1", answers: null }]);
+    expect(byCase["c1"]).toEqual({});
   });
 });
 
