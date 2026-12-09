@@ -5,7 +5,7 @@
 // `with check` policy) and lists the patient's own cases (read RLS shows only theirs).
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { buildCaseInsert, caseLabel } from "@/lib/domain";
+import { buildCaseInsert, caseLabel, indexIntakesByCase, type IntakeAnswers } from "@/lib/domain";
 import type { Session } from "@supabase/supabase-js";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
@@ -32,6 +32,7 @@ export default function AccountPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [cases, setCases] = useState<CaseRow[]>([]);
+  const [intakesByCase, setIntakesByCase] = useState<Record<string, IntakeAnswers>>({});
   const [booking, setBooking] = useState(false);
   const [bookError, setBookError] = useState<string | null>(null);
   const router = useRouter();
@@ -65,6 +66,14 @@ export default function AccountPage() {
       .select("id, stage, created_at")
       .order("created_at", { ascending: false });
     setCases(caseRows ?? []);
+
+    // BUG-01 fix: also ask which cases already have an intake, so the dashboard
+    // can show "Intake submitted" instead of always showing "Add intake".
+    // (RLS lets a patient read only intakes on their own cases.)
+    const { data: intakeRows } = await supabase
+      .from("intakes")
+      .select("case_id, answers");
+    setIntakesByCase(indexIntakesByCase(intakeRows ?? []));
   }, [session]);
 
   useEffect(() => {
@@ -152,43 +161,74 @@ export default function AccountPage() {
               <Typography color="text.secondary">No consultations yet.</Typography>
             ) : (
               <Stack spacing={1}>
-                {cases.map((c) => (
-                  <Box
-                    key={c.id}
-                    sx={{
-                      p: 2,
-                      border: "1px solid",
-                      borderColor: "divider",
-                      borderRadius: 2,
-                    }}
-                  >
+                {cases.map((c) => {
+                  const intake = intakesByCase[c.id];
+                  return (
                     <Box
+                      key={c.id}
                       sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
+                        p: 2,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        borderRadius: 2,
                       }}
                     >
-                      <Box>
-                        <Typography sx={{ fontWeight: 600 }}>
-                          Case {caseLabel(c.id)}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {new Date(c.created_at).toLocaleDateString()}
-                        </Typography>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Box>
+                          <Typography sx={{ fontWeight: 600 }}>
+                            Case {caseLabel(c.id)}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {new Date(c.created_at).toLocaleDateString()}
+                          </Typography>
+                        </Box>
+                        <Chip label={c.stage} color="primary" variant="outlined" />
                       </Box>
-                      <Chip label={c.stage} color="primary" variant="outlined" />
+
+                      {intake ? (
+                        // BUG-01 fix: this case already has an intake — confirm it
+                        // and show a short summary, instead of inviting a resubmit.
+                        <Box sx={{ mt: 1 }}>
+                          <Chip
+                            label="Intake submitted"
+                            color="success"
+                            size="small"
+                            variant="outlined"
+                          />
+                          {(intake.reason || intake.symptoms) && (
+                            <Box sx={{ mt: 1 }}>
+                              {intake.reason && (
+                                <Typography variant="body2" color="text.secondary">
+                                  <strong>Reason:</strong> {intake.reason}
+                                </Typography>
+                              )}
+                              {intake.symptoms && (
+                                <Typography variant="body2" color="text.secondary">
+                                  <strong>Symptoms:</strong> {intake.symptoms}
+                                </Typography>
+                              )}
+                            </Box>
+                          )}
+                        </Box>
+                      ) : (
+                        <Button
+                          component={Link}
+                          href={`/intake/${c.id}`}
+                          size="small"
+                          sx={{ mt: 1 }}
+                        >
+                          Add intake
+                        </Button>
+                      )}
                     </Box>
-                    <Button
-                      component={Link}
-                      href={`/intake/${c.id}`}
-                      size="small"
-                      sx={{ mt: 1 }}
-                    >
-                      Add intake
-                    </Button>
-                  </Box>
-                ))}
+                  );
+                })}
               </Stack>
             )}
 

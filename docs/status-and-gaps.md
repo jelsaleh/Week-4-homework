@@ -74,9 +74,10 @@ Caught by running the two manual test cases by hand on the live app (see `docs/m
 
 | Ticket | Type | Finding | Plan |
 |---|---|---|---|
-| **BUG-01** | Build (defect) | **Dashboard doesn't reflect submitted intake.** After submitting intake, the case card still shows an "Add intake" button. Root cause: the dashboard reads the `cases` table only and never checks `intakes`, so it can't tell a case with intake from one without. Data saves correctly — this is a display/feedback gap. Risk: patient can't confirm submission and may submit twice. | **Fix next session (together).** ~15-min change to `app/account/page.tsx`: also query which cases have an intake, then show "Intake submitted ✓" instead of "Add intake". Re-test via Network tab. |
+| **BUG-01** | Build (defect) | **Dashboard doesn't reflect submitted intake.** After submitting intake, the case card still shows an "Add intake" button. Root cause: the dashboard reads the `cases` table only and never checks `intakes`, so it can't tell a case with intake from one without. Data saves correctly — this is a display/feedback gap. Risk: patient can't confirm submission and may submit twice. | ✅ **Fixed & verified 2026-12-09.** Dashboard now queries `intakes` (via `indexIntakesByCase`) and shows "Intake submitted" + summary instead of "Add intake"; guard test added in `tests/domain.test.ts`; verified live on localhost. |
 | **UX-01** | Build (enhancement) | **Condense submit → dashboard flow.** Today it's a success screen plus a separate "Back to dashboard" button. Prefer: return straight to the dashboard with a clear, persistent success message. | Later (polish, not correctness). |
-| **UX-02** | Build (enhancement) | **Show an intake summary.** After submitting, show the patient a short summary of what they submitted (reason + symptoms) on the case. Naturally folds into the BUG-01 fix. | Later (polish). |
+| **UX-02** | Build (enhancement) | **Show an intake summary.** After submitting, show the patient a short summary of what they submitted (reason + symptoms) on the case. | ✅ Delivered with the BUG-01 fix (summary now shown); richer formatting later. |
+| **UX-03** | Product | **Require a completed intake before a case exists.** Don't let a consultation/case be created without a valid, completed intake (today booking creates an empty case up front). Needs a product + clinical decision. | Later — needs product/clinical decision. |
 | **Minor** | Build (polish) | Brief visual flicker when a new case opens the intake form. | Low priority. |
 
 ---

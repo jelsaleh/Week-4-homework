@@ -59,10 +59,20 @@ because they need a real browser + live database.
   with intake from one without. The data *is* saved correctly (the intake row
   exists) — this is a display/feedback gap, not data loss. Impact: a patient can't
   tell whether their intake went through, and could submit it twice.
+  **Status:** ✅ Fixed & verified live on 2026-12-09 — the dashboard now shows an
+  "Intake submitted" chip + a reason/symptoms summary, and an automated guard test
+  was added in `tests/domain.test.ts` so the bug can't silently return.
 - **UX-01 (enhancement) — Condense the submit → dashboard flow.** Today it's a
   success screen plus a separate "Back to dashboard" button (two steps). Prefer:
   go straight back to the dashboard with a clear, persistent success message.
 - **UX-02 (enhancement) — Show an intake summary.** After submitting, the patient
   should see a short summary of what they submitted (reason + symptoms) on the case.
+  **Delivered** as part of the BUG-01 fix (the submitted case now shows reason +
+  symptoms); any richer formatting is later polish.
+- **UX-03 (product) — Require a completed intake before a case exists.** Raised
+  during re-test: don't allow a consultation/case to be created without a valid,
+  completed intake (today, booking creates an empty case up front and intake is a
+  separate step). Needs a product + clinical decision — e.g. create the case only
+  on intake submit, or block "Book" until intake is done. Logged for later.
 - **Minor — Brief visual glitch** when the new case opens the intake form (the page
   flickers once before settling). Low priority; note for later.

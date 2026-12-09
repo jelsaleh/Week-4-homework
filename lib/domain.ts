@@ -25,3 +25,20 @@ export function buildSignupOptions(fullName: string) {
 export function caseLabel(caseId: string) {
   return caseId.slice(0, 8);
 }
+
+// The shape of what we store in the `intakes.answers` jsonb column.
+export type IntakeAnswers = { reason?: string; symptoms?: string };
+
+// Dashboard — BUG-01 fix: match each case to its intake (if any), so the screen
+// can show "Intake submitted" instead of always showing "Add intake". Pure and
+// testable: turns the flat list of intake rows into a lookup keyed by case id.
+// If a case somehow has two intakes, the last one wins (kept deterministic).
+export function indexIntakesByCase(
+  rows: { case_id: string; answers: IntakeAnswers | null }[],
+): Record<string, IntakeAnswers> {
+  const byCase: Record<string, IntakeAnswers> = {};
+  for (const row of rows) {
+    byCase[row.case_id] = row.answers ?? {};
+  }
+  return byCase;
+}
